@@ -138,6 +138,18 @@ Danach gleicht TriPlan beim Öffnen automatisch ab (höchstens alle 10 Minuten, 
 gleicher Tag + gleiche Sportart → geplante Einheit wird abgehakt; sonst wird die Aktivität als „ungeplant“ eingetragen.
 Zugangsdaten bleiben auf dem Gerät und kommen nicht ins Backup. Code: `src/integrations/`.
 
+## Geräte-Sync (iPhone ↔ Mac)
+Über **Dexie Cloud** (Anbieter: Dexie, Schweden). Kostenlos für bis zu 3 Personen, Anmeldung ohne
+Passwort per E-Mail-Code. Strava-Zugangsdaten werden nicht abgeglichen.
+
+1. In der App: **Einstellungen → Geräte-Sync** → Adresse der Sync-Datenbank eintragen → „Sync einschalten“.
+2. E-Mail-Adresse eingeben, Code aus der Mail eintippen. Auf allen Geräten **dieselbe** E-Mail nehmen.
+3. Die bisherigen Daten des Geräts werden übernommen (nur Einträge, die es in der Cloud noch nicht gibt).
+4. Neue Nutzer sind zuerst „Testzugang“ (30 Nutzungstage). Damit der Sync dauerhaft läuft: einmal im
+   [Dexie Cloud Manager](https://manager.dexie.cloud) anmelden → Datenbank → Users → „Production“ wählen.
+
+Die Adresse und die Zugangsdaten der Datenbank (`dexie-cloud.key`) kommen **nie** ins Repository.
+
 ## Datenschutz
 Das Repository ist öffentlich. Persönliche Trainingsdaten (z. B. `mein-plan.json`) sind in
 `.gitignore` eingetragen und werden **nie** hochgeladen. Sie werden in der App importiert und
@@ -157,6 +169,6 @@ bleiben nur auf dem Gerät.
 - [x] 11. Dashboard (Wochenumfang je Sportart, Planerfüllung, Lauf-Pace, Serien)
 - [x] 12. Garmin-Import per CSV-Datei (kostenlos, mit Vorschau, ohne Doppelte)
 - [x] 13. Vorlagen für häufige Einheiten (Pläne → Vorlagen, „Aus Vorlage übernehmen“, „Als Vorlage speichern“)
+- [x] 14. Geräte-Sync iPhone ↔ Mac (Dexie Cloud, kostenlos bis 3 Personen)
 
 **Version 1 ist fertig.** Ideen für später:
-- Sync zwischen mehreren Geräten

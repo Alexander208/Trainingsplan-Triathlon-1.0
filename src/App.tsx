@@ -7,6 +7,7 @@ import { PlansPage } from './features/plans/PlansPage'
 import { PlanDetailPage } from './features/plans/PlanDetailPage'
 import { SettingsPage } from './features/settings/SettingsPage'
 import { TemplatesPage } from './features/templates/TemplatesPage'
+import { SyncLoginDialog } from './features/sync/SyncLoginDialog'
 
 // Die Statistik (mit der großen Diagramm-Bibliothek) wird erst beim Öffnen geladen – so startet die App schneller.
 const DashboardPage = lazy(() => import('./features/dashboard/DashboardPage').then((m) => ({ default: m.DashboardPage })))
@@ -16,6 +17,7 @@ const DashboardPage = lazy(() => import('./features/dashboard/DashboardPage').th
 export default function App() {
   return (
     <HashRouter>
+      <SyncLoginDialog />
       <Routes>
         <Route element={<Layout />}>
           <Route index element={<TodayPage />} />

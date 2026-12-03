@@ -6,6 +6,7 @@ import { DataCard } from './DataCard'
 import { InstallCard } from './InstallCard'
 import { GarminCard } from './GarminCard'
 import { StravaCard } from './StravaCard'
+import { SyncCard } from './SyncCard'
 import { ZonesCard } from './ZonesCard'
 
 const options: { value: ThemeSetting; label: string; icon: typeof Sun }[] = [
@@ -43,6 +44,7 @@ export function SettingsPage() {
       <ZonesCard />
       <GarminCard />
       <StravaCard />
+      <SyncCard />
       <DataCard />
       <InstallCard />
     </>
