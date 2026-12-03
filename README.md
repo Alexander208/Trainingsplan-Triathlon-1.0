@@ -143,4 +143,9 @@ bleiben nur auf dem Gerät.
 - [x] 8. Einheit-Editor mit Abschnitten, Wiederholungen und Kraftübungen
 - [x] 9. Wochenansicht mit Drag & Drop (Umfang je Sportart, Verschieben, Rückgängig)
 - [x] 10. Einstellungen & HF-Zonen (Schwellenpuls je Sportart, Testergebnis übernehmen, Zonen bei Einheiten)
-- [ ] 11. Dashboard
+- [x] 11. Dashboard (Wochenumfang je Sportart, Planerfüllung, Lauf-Pace, Serien)
+
+**Version 1 ist fertig.** Ideen für später:
+- Vorlagen für häufige Einheiten
+- Garmin-Datei-Import (CSV) als kostenloser Weg ohne Strava-Abo
+- Sync zwischen mehreren Geräten
