@@ -157,13 +157,16 @@ export function WorkoutCard({
             <ul className="divide-y divide-slate-100 rounded-xl bg-slate-50 px-3 dark:divide-white/5 dark:bg-white/5">
               {w.exercises.map((e) => (
                 <li key={e.id} className="flex items-baseline justify-between gap-3 py-2 text-sm">
-                  <span className="font-medium">{e.name}</span>
-                  <span className="text-right text-slate-500 tabular-nums dark:text-slate-400">
+                  <span className="min-w-0">
+                    <span className="font-medium">{e.name}</span>
+                    {e.note && <span className="block text-xs text-slate-500 dark:text-slate-400">{e.note}</span>}
+                  </span>
+                  <span className="shrink-0 text-right text-slate-500 tabular-nums dark:text-slate-400">
                     {[
                       e.sets && e.reps && `${e.sets}×${e.reps}`,
-                      e.sets && !e.reps && `${e.sets}×`,
+                      e.sets && !e.reps && !e.durationSec && `${e.sets}×`,
                       e.distanceM && `${e.distanceM} m`,
-                      e.durationSec && `${e.durationSec} s`,
+                      e.durationSec && (e.sets && !e.reps ? `${e.sets}×${e.durationSec} s` : `${e.durationSec} s`),
                       e.weightKg && `${e.weightKg} kg`,
                       e.restSec && `P. ${e.restSec} s`,
                     ]

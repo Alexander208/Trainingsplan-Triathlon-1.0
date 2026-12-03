@@ -149,7 +149,8 @@ export async function importBackup(data: BackupData): Promise<ImportSummary> {
       const old = existing[i]
       if (old && old.status !== 'planned' && w.status === 'planned') {
         keptResults++
-        return { ...w, status: old.status, result: old.result }
+        // Verknüpfung zu Garmin/Strava bleibt erhalten, damit ein späterer Import nichts doppelt einträgt
+        return { ...w, status: old.status, result: old.result, external: old.external ?? w.external }
       }
       return w
     })
