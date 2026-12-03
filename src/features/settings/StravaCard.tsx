@@ -49,6 +49,10 @@ function SetupForm() {
 
   return (
     <>
+      <p className="mb-3 rounded-lg bg-amber-500/10 px-3 py-2 text-sm text-amber-800 dark:text-amber-200">
+        Hinweis: Strava verlangt dafür seit 2026 ein <strong>bezahltes Strava-Abo</strong>. Ohne Abo kannst du deine
+        Einheiten einfach mit „Erledigt“ von Hand abhaken.
+      </p>
       <ol className="list-decimal space-y-1.5 pl-5 text-sm text-slate-700 dark:text-slate-300">
         <li>
           Öffne{' '}

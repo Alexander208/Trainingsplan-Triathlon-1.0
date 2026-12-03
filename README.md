@@ -115,6 +115,9 @@ Aufbau der Datei: `{ "app": "triplan", "schemaVersion": 1, "data": { plans, week
 
 ## Strava-Sync (Garmin → Strava → TriPlan)
 
+> **Hinweis:** Seit Juni 2026 verlangt Strava für eine eigene API-App ein **bezahltes Strava-Abo**.
+> Ohne Abo einfach Einheiten in TriPlan von Hand mit „Erledigt“ abhaken.
+
 1. Garmin Connect mit Strava verbinden (Garmin-Connect-App → Einstellungen → Verbundene Apps → Strava).
 2. Auf [strava.com/settings/api](https://www.strava.com/settings/api) eine eigene API-App anlegen;
    **Autorisierungs-Callback-Domain:** `alexander208.github.io` (localhost funktioniert automatisch).
@@ -135,7 +138,7 @@ bleiben nur auf dem Gerät.
 - [x] 3. „Heute“-Ansicht mit Wettkampf-Countdown
 - [x] 4. Veröffentlichung (GitHub Pages) + PWA → aufs iPhone
 - [x] 5. Einheit abschließen
-- [x] 6. Strava-Sync (Garmin → Strava → TriPlan, automatisch beim Öffnen)
+- [x] 6. Strava-Sync (Garmin → Strava → TriPlan, automatisch beim Öffnen; braucht Strava-Abo)
 - [ ] 7. Pläne verwalten
 - [ ] 8. Einheit-Editor mit Abschnitten und Kraftübungen
 - [ ] 9. Wochenansicht mit Drag & Drop
