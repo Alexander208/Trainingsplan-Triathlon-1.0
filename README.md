@@ -140,7 +140,7 @@ bleiben nur auf dem Gerät.
 - [x] 5. Einheit abschließen
 - [x] 6. Strava-Sync (Garmin → Strava → TriPlan, automatisch beim Öffnen; braucht Strava-Abo)
 - [x] 7. Pläne verwalten (anlegen, ändern, kopieren, löschen; Wochen und Einheiten bearbeiten)
-- [ ] 8. Einheit-Editor mit Abschnitten und Kraftübungen
+- [x] 8. Einheit-Editor mit Abschnitten, Wiederholungen und Kraftübungen
 - [ ] 9. Wochenansicht mit Drag & Drop
 - [ ] 10. Einstellungen & HF-Zonen
 - [ ] 11. Dashboard

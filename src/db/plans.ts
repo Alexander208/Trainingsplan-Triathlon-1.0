@@ -219,6 +219,8 @@ export type WorkoutInput = Pick<
   | 'isTest'
   | 'durationVariable'
   | 'badWeather'
+  | 'steps'
+  | 'exercises'
 >
 
 /** Woche des Plans, in die ein Datum fällt. */
@@ -237,8 +239,6 @@ export async function createWorkout(planId: string | undefined, input: WorkoutIn
     planId,
     weekId: planId ? (await weekFor(planId, input.date))?.id : undefined,
     order: sameDay.reduce((max, w) => Math.max(max, w.order + 1), 0),
-    steps: [],
-    exercises: [],
     tags: [],
     status: 'planned',
     createdAt: now,

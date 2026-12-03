@@ -5,16 +5,29 @@ import { Sheet } from '../../components/Sheet'
 import { SportIcon } from '../../components/SportIcon'
 import { createWorkout, deleteWorkout, updateWorkout } from '../../db/plans'
 import { btnDanger, btnPrimary, inputClass, numText, parseNum } from '../../lib/form'
-import { distanceUnit, SPORT_LABEL, stepTotals } from '../../lib/workout'
-import type { Sport, Workout, Zone } from '../../types'
+import { distanceUnit, formatDistance, formatDuration, SPORT_LABEL, stepTotals } from '../../lib/workout'
+import type { Sport, StrengthExercise, Workout, WorkoutStep, Zone } from '../../types'
+import { ExercisesEditor } from './ExercisesEditor'
+import { StepsEditor } from './StepsEditor'
 
 const SPORTS: Sport[] = ['swim', 'bike', 'run', 'strength', 'other', 'rest']
 const ZONES: Zone[] = [1, 2, 3, 4, 5]
 
+/** Leere Wiederholungen und namenlose, leere Übungen beim Speichern weglassen. */
+function cleanSteps(steps: WorkoutStep[]): WorkoutStep[] {
+  return steps.filter((s) => s.kind !== 'repeat' || s.steps.length > 0)
+}
+function cleanExercises(list: StrengthExercise[]): StrengthExercise[] {
+  return list
+    .map((e) => ({ ...e, name: e.name.trim() }))
+    .filter((e) => e.name || e.sets || e.reps || e.weightKg || e.durationSec || e.distanceM)
+    .map((e) => ({ ...e, name: e.name || 'Übung' }))
+}
+
 /**
- * Einheit planen: Sportart, Tag, Dauer/Distanz, Zone, Puls, Beschreibung.
+ * Einheit planen: Sportart, Tag, Dauer/Distanz, Zone, Puls, Beschreibung,
+ * Ablauf in Abschnitten (mit Wiederholungen) und Kraftübungen.
  * Ohne `workout` wird eine neue Einheit angelegt.
- * (Abschnitte und Kraftübungen bekommen in Schritt 8 einen eigenen Editor.)
  */
 export function WorkoutForm({
   workout: w,
@@ -48,10 +61,14 @@ export function WorkoutForm({
   const [badWeather, setBadWeather] = useState(w?.badWeather ?? '')
   const [optional, setOptional] = useState(!!w?.optional)
   const [isTest, setIsTest] = useState(!!w?.isTest)
+  const [steps, setSteps] = useState<WorkoutStep[]>(w?.steps ?? [])
+  const [exercises, setExercises] = useState<StrengthExercise[]>(w?.exercises ?? [])
   const [saving, setSaving] = useState(false)
 
   const isRest = sport === 'rest'
-  const fromSteps = w ? stepTotals(w.steps) : { durationSec: 0, distanceM: 0 }
+  const fromSteps = stepTotals(steps)
+  const showSteps = !isRest && (sport !== 'strength' || steps.length > 0)
+  const showExercises = sport === 'strength' || sport === 'other' || exercises.length > 0
   const valid = !!date && (!minDate || date >= minDate) && (!maxDate || date <= maxDate)
 
   function pickSport(s: Sport) {
@@ -83,6 +100,8 @@ export function WorkoutForm({
       isTest: isTest || undefined,
       durationVariable: w?.durationVariable,
       badWeather: badWeather.trim() || undefined,
+      steps: isRest ? [] : cleanSteps(steps),
+      exercises: isRest ? [] : cleanExercises(exercises),
     }
     if (w) await updateWorkout(w.id, input)
     else await createWorkout(planId, input)
@@ -129,7 +148,7 @@ export function WorkoutForm({
         {!isRest && (
           <>
             <div className="grid grid-cols-2 gap-3">
-              <Field label="Dauer" unit="min">
+              <Field label="Dauer" unit="min" hint={fromSteps.durationSec ? 'leer = aus dem Ablauf' : undefined}>
                 <input
                   className={inputClass}
                   inputMode="numeric"
@@ -204,18 +223,42 @@ export function WorkoutForm({
           </>
         )}
 
-        {w && (w.steps.length > 0 || w.exercises.length > 0) && (
-          <p className="rounded-lg bg-slate-100 px-3 py-2 text-sm text-slate-600 dark:bg-white/5 dark:text-slate-300">
-            Diese Einheit hat {w.steps.length > 0 && `${w.steps.length} Abschnitte`}
-            {w.steps.length > 0 && w.exercises.length > 0 && ' und '}
-            {w.exercises.length > 0 && `${w.exercises.length} Übungen`}. Sie bleiben erhalten – bearbeiten kannst du sie im
-            nächsten Schritt.
-          </p>
+        {showSteps && (
+          <section aria-labelledby="h-steps">
+            <h3 id="h-steps" className="mb-1 flex items-baseline justify-between font-semibold">
+              Ablauf
+              {(fromSteps.durationSec > 0 || fromSteps.distanceM > 0) && (
+                <span className="text-sm font-medium text-slate-500 tabular-nums dark:text-slate-400">
+                  {[
+                    fromSteps.distanceM > 0 && formatDistance(fromSteps.distanceM, sport),
+                    fromSteps.durationSec > 0 && formatDuration(Math.round(fromSteps.durationSec / 60)),
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </span>
+              )}
+            </h3>
+            <p className="mb-2 text-xs text-slate-500 dark:text-slate-400">
+              Dauer z. B. „15“ (min) oder „1:30“, Distanz z. B. „400 m“ oder „5 km“, Pause z. B. „20“ (s).
+            </p>
+            <StepsEditor steps={steps} sport={sport} onChange={setSteps} />
+          </section>
         )}
 
-        <button type="submit" disabled={!valid || saving} className={`${btnPrimary} w-full`}>
-          {w ? 'Speichern' : 'Einheit anlegen'}
-        </button>
+        {showExercises && (
+          <section aria-labelledby="h-ex">
+            <h3 id="h-ex" className="mb-2 font-semibold">
+              Übungen {exercises.length > 0 && <span className="text-sm font-medium text-slate-500">({exercises.length})</span>}
+            </h3>
+            <ExercisesEditor exercises={exercises} onChange={setExercises} />
+          </section>
+        )}
+
+        <div className="sticky bottom-0 -mx-4 bg-white/90 px-4 pt-2 pb-1 backdrop-blur dark:bg-[#141a24]/90">
+          <button type="submit" disabled={!valid || saving} className={`${btnPrimary} w-full`}>
+            {w ? 'Speichern' : 'Einheit anlegen'}
+          </button>
+        </div>
         {w && (
           <button type="button" onClick={remove} className={`${btnDanger} w-full`}>
             <Trash2 size={16} aria-hidden /> Einheit löschen

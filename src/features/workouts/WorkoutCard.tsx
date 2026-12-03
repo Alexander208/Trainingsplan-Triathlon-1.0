@@ -148,7 +148,7 @@ export function WorkoutCard({
       {open && (
         <div className="mt-3 space-y-3">
           {w.description && <p className="text-sm text-slate-700 dark:text-slate-300">{w.description}</p>}
-          <StepList steps={w.steps} />
+          <StepList steps={w.steps} sport={w.sport} />
           {w.exercises.length > 0 && (
             <ul className="divide-y divide-slate-100 rounded-xl bg-slate-50 px-3 dark:divide-white/5 dark:bg-white/5">
               {w.exercises.map((e) => (

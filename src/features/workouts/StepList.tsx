@@ -1,13 +1,6 @@
-import type { SegmentStep, StepKind, WorkoutStep } from '../../types'
+import type { SegmentStep, Sport, WorkoutStep } from '../../types'
 import { formatHr } from '../../lib/workout'
-
-const KIND: Record<StepKind, { label: string; bar: string }> = {
-  warmup: { label: 'Einlaufen', bar: 'bg-sky-400' },
-  work: { label: 'Hauptteil', bar: 'bg-amber-500' },
-  recovery: { label: 'Erholung', bar: 'bg-emerald-400' },
-  cooldown: { label: 'Auslaufen', bar: 'bg-sky-400' },
-  drill: { label: 'Technik', bar: 'bg-violet-400' },
-}
+import { KIND_BAR, kindLabel } from '../../lib/steps'
 
 function formatSec(sec: number): string {
   if (sec < 60) return `${sec} s`
@@ -28,8 +21,7 @@ function amount(step: SegmentStep): string | undefined {
   return parts.join(' · ') || undefined
 }
 
-function Segment({ step, inRepeat }: { step: SegmentStep; inRepeat?: boolean }) {
-  const k = KIND[step.kind]
+function Segment({ step, sport, inRepeat }: { step: SegmentStep; sport?: Sport; inRepeat?: boolean }) {
   const details = [
     formatHr(step.hr),
     step.zone && `Z${step.zone}`,
@@ -40,10 +32,10 @@ function Segment({ step, inRepeat }: { step: SegmentStep; inRepeat?: boolean }) 
 
   return (
     <li className="flex gap-3">
-      <span className={`w-1 shrink-0 rounded-full ${k.bar}`} aria-hidden />
+      <span className={`w-1 shrink-0 rounded-full ${KIND_BAR[step.kind]}`} aria-hidden />
       <div className="min-w-0 flex-1 py-1">
         <div className="flex items-baseline justify-between gap-3">
-          <span className={`text-sm ${inRepeat ? '' : 'font-medium'}`}>{step.label ?? k.label}</span>
+          <span className={`text-sm ${inRepeat ? '' : 'font-medium'}`}>{step.label ?? kindLabel(step.kind, sport)}</span>
           {amount(step) && <span className="shrink-0 text-sm font-semibold tabular-nums">{amount(step)}</span>}
         </div>
         {details.length > 0 && <p className="text-xs text-slate-500 dark:text-slate-400">{details.join(' · ')}</p>}
@@ -54,7 +46,7 @@ function Segment({ step, inRepeat }: { step: SegmentStep; inRepeat?: boolean }) 
 }
 
 /** Zeigt die Abschnitte einer Einheit als übersichtliche Liste. */
-export function StepList({ steps }: { steps: WorkoutStep[] }) {
+export function StepList({ steps, sport }: { steps: WorkoutStep[]; sport?: Sport }) {
   if (steps.length === 0) return null
   return (
     <ol className="space-y-1.5">
@@ -66,12 +58,12 @@ export function StepList({ steps }: { steps: WorkoutStep[] }) {
             </p>
             <ol className="space-y-1">
               {step.steps.map((s) => (
-                <Segment key={s.id} step={s} inRepeat />
+                <Segment key={s.id} step={s} sport={sport} inRepeat />
               ))}
             </ol>
           </li>
         ) : (
-          <Segment key={step.id} step={step} />
+          <Segment key={step.id} step={step} sport={sport} />
         ),
       )}
     </ol>
