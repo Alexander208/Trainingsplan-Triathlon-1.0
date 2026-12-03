@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Link, useNavigate } from 'react-router-dom'
-import { ChevronRight, Plus } from 'lucide-react'
+import { ChevronRight, LayoutTemplate, Plus } from 'lucide-react'
 import { Card } from '../../components/Card'
 import { PageHeader } from '../../components/PageHeader'
 import { db } from '../../db/db'
@@ -14,6 +14,7 @@ export function PlansPage() {
   const navigate = useNavigate()
   const today = useToday()
   const [creating, setCreating] = useState(false)
+  const templateCount = useLiveQuery(() => db.templates.count())
   const plans = useLiveQuery(async () => {
     const list = await db.plans.orderBy('startDate').reverse().toArray()
     return Promise.all(
@@ -101,6 +102,19 @@ export function PlansPage() {
           </li>
         ))}
       </ul>
+      <Link
+        to="/plaene/vorlagen"
+        className="mt-4 flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm transition active:scale-[0.99] dark:border-white/10 dark:bg-white/5 dark:shadow-none"
+      >
+        <LayoutTemplate size={20} className="shrink-0 text-sky-600 dark:text-sky-400" aria-hidden />
+        <span className="min-w-0 flex-1">
+          <span className="block font-semibold">Vorlagen</span>
+          <span className="block text-sm text-slate-500 dark:text-slate-400">
+            {templateCount ? `${templateCount} häufige ${templateCount === 1 ? 'Einheit' : 'Einheiten'} zum schnellen Planen` : 'Häufige Einheiten zum schnellen Planen'}
+          </span>
+        </span>
+        <ChevronRight size={18} className="text-slate-400" aria-hidden />
+      </Link>
       {creating && <PlanForm onClose={() => setCreating(false)} onCreated={(id) => navigate(`/plaene/${id}`)} />}
     </>
   )

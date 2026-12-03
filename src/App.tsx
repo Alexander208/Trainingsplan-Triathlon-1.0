@@ -6,6 +6,7 @@ import { WeekPage } from './features/calendar/WeekPage'
 import { PlansPage } from './features/plans/PlansPage'
 import { PlanDetailPage } from './features/plans/PlanDetailPage'
 import { SettingsPage } from './features/settings/SettingsPage'
+import { TemplatesPage } from './features/templates/TemplatesPage'
 
 // Die Statistik (mit der großen Diagramm-Bibliothek) wird erst beim Öffnen geladen – so startet die App schneller.
 const DashboardPage = lazy(() => import('./features/dashboard/DashboardPage').then((m) => ({ default: m.DashboardPage })))
@@ -21,6 +22,7 @@ export default function App() {
           <Route path="woche" element={<WeekPage />} />
           <Route path="plaene" element={<PlansPage />} />
           <Route path="plaene/:planId" element={<PlanDetailPage />} />
+          <Route path="plaene/vorlagen" element={<TemplatesPage />} />
           <Route
             path="statistik"
             element={

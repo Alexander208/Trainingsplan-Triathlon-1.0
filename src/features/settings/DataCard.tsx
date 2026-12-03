@@ -21,6 +21,7 @@ export function DataCard() {
     plans: await db.plans.count(),
     workouts: await db.workouts.count(),
     races: await db.races.count(),
+    templates: await db.templates.count(),
   }))
 
   async function run(action: () => Promise<string>) {
@@ -44,7 +45,7 @@ export function DataCard() {
     await run(async () => {
       const s = await importFile(file)
       const kept = s.keptResults ? ` ${s.keptResults} bereits erledigte Einheiten wurden beibehalten.` : ''
-      return `Importiert: ${s.plans} Plan/Pläne, ${s.weeks} Wochen, ${s.workouts} Einheiten, ${s.races} Wettkämpfe.${kept}`
+      return `Importiert: ${s.plans} Plan/Pläne, ${s.weeks} Wochen, ${s.workouts} Einheiten, ${s.races} Wettkämpfe${s.templates ? `, ${s.templates} Vorlagen` : ''}.${kept}`
     })
   }
 
@@ -53,7 +54,7 @@ export function DataCard() {
       <h2 className="mb-1 font-semibold">Daten</h2>
       <p className="mb-3 text-sm text-slate-600 dark:text-slate-300">
         {counts
-          ? `${counts.plans} ${counts.plans === 1 ? 'Plan' : 'Pläne'} · ${counts.workouts} Einheiten · ${counts.races} ${counts.races === 1 ? 'Wettkampf' : 'Wettkämpfe'}`
+          ? `${counts.plans} ${counts.plans === 1 ? 'Plan' : 'Pläne'} · ${counts.workouts} Einheiten · ${counts.races} ${counts.races === 1 ? 'Wettkampf' : 'Wettkämpfe'}${counts.templates ? ` · ${counts.templates} Vorlagen` : ''}`
           : 'Lade …'}
         <br />
         <span className="text-slate-500 dark:text-slate-400">
@@ -95,7 +96,7 @@ export function DataCard() {
           type="button"
           disabled={busy}
           onClick={() => {
-            if (!confirm('Wirklich ALLE Pläne, Einheiten und Wettkämpfe löschen? Das kann nicht rückgängig gemacht werden.')) return
+            if (!confirm('Wirklich ALLE Pläne, Einheiten, Wettkämpfe und Vorlagen löschen? Das kann nicht rückgängig gemacht werden.')) return
             run(async () => (await deleteAllData(), 'Alle Daten gelöscht.'))
           }}
           className={`${btn} text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-500/10`}

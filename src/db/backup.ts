@@ -8,6 +8,7 @@ import {
   type Race,
   type Week,
   type Workout,
+  type WorkoutTemplate,
 } from '../types'
 
 // ---------------------------------------------------------------------------
@@ -16,18 +17,19 @@ import {
 
 /** Liest alle Daten aus der Datenbank und packt sie in ein Backup-Objekt. */
 export async function createBackup(): Promise<BackupFile> {
-  const [plans, weeks, workouts, races, settings] = await Promise.all([
+  const [plans, weeks, workouts, races, settings, templates] = await Promise.all([
     db.plans.toArray(),
     db.weeks.toArray(),
     db.workouts.toArray(),
     db.races.toArray(),
     db.settings.get('settings'),
+    db.templates.toArray(),
   ])
   return {
     app: BACKUP_APP_ID,
     schemaVersion: BACKUP_SCHEMA_VERSION,
     exportedAt: new Date().toISOString(),
-    data: { plans, weeks, workouts, races, settings },
+    data: { plans, weeks, workouts, races, settings, templates },
   }
 }
 
@@ -116,8 +118,11 @@ export function parseBackup(raw: unknown): BackupData {
     stamp({ ...r, priority: r.priority ?? 'B' }),
   )
   const settings = isObj(d.settings) ? (d.settings as unknown as BackupData['settings']) : undefined
+  const templates = checkList<WorkoutTemplate>(d.templates, 'Vorlagen', (t) => isStr(t.sport) && isStr(t.title)).map((t) =>
+    stamp({ ...t, steps: t.steps ?? [], exercises: t.exercises ?? [] }),
+  )
 
-  return { plans, weeks, workouts, races, settings }
+  return { plans, weeks, workouts, races, settings, templates }
 }
 
 export interface ImportSummary {
@@ -125,6 +130,7 @@ export interface ImportSummary {
   weeks: number
   workouts: number
   races: number
+  templates: number
   keptResults: number
 }
 
@@ -137,7 +143,7 @@ export interface ImportSummary {
  */
 export async function importBackup(data: BackupData): Promise<ImportSummary> {
   let keptResults = 0
-  await db.transaction('rw', [db.plans, db.weeks, db.workouts, db.races, db.settings], async () => {
+  await db.transaction('rw', [db.plans, db.weeks, db.workouts, db.races, db.settings, db.templates], async () => {
     const existing = await db.workouts.bulkGet(data.workouts.map((w) => w.id))
     const workouts = data.workouts.map((w, i) => {
       const old = existing[i]
@@ -151,6 +157,7 @@ export async function importBackup(data: BackupData): Promise<ImportSummary> {
     await db.weeks.bulkPut(data.weeks)
     await db.workouts.bulkPut(workouts)
     await db.races.bulkPut(data.races)
+    if (data.templates?.length) await db.templates.bulkPut(data.templates)
     if (data.settings) await db.settings.put({ ...data.settings, id: 'settings' })
   })
   return {
@@ -158,6 +165,7 @@ export async function importBackup(data: BackupData): Promise<ImportSummary> {
     weeks: data.weeks.length,
     workouts: data.workouts.length,
     races: data.races.length,
+    templates: data.templates?.length ?? 0,
     keptResults,
   }
 }
@@ -175,7 +183,7 @@ export async function importFile(file: File): Promise<ImportSummary> {
 
 /** Löscht ALLE Daten (Einstellungen bleiben). */
 export async function deleteAllData(): Promise<void> {
-  await db.transaction('rw', [db.plans, db.weeks, db.workouts, db.races], async () => {
-    await Promise.all([db.plans.clear(), db.weeks.clear(), db.workouts.clear(), db.races.clear()])
+  await db.transaction('rw', [db.plans, db.weeks, db.workouts, db.races, db.templates], async () => {
+    await Promise.all([db.plans.clear(), db.weeks.clear(), db.workouts.clear(), db.races.clear(), db.templates.clear()])
   })
 }

@@ -1,5 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie'
-import type { Integration, Plan, Race, Settings, Week, Workout } from '../types'
+import type { Integration, Plan, Race, Settings, Week, Workout, WorkoutTemplate } from '../types'
 
 /**
  * Die Datenbank liegt im Browser (IndexedDB) – also nur auf diesem Gerät.
@@ -16,6 +16,8 @@ export class TriPlanDB extends Dexie {
   settings!: EntityTable<Settings, 'id'>
   /** Zugangsdaten für Strava & Co. – bleiben auf dem Gerät, kommen NICHT ins Backup. */
   integrations!: EntityTable<Integration, 'id'>
+  /** Vorlagen für häufige Einheiten */
+  templates!: EntityTable<WorkoutTemplate, 'id'>
 
   constructor() {
     super('triplan')
@@ -29,6 +31,10 @@ export class TriPlanDB extends Dexie {
     // Version 2: neue Tabelle für Verbindungen (Strava). Bestehende Daten bleiben erhalten.
     this.version(2).stores({
       integrations: 'id',
+    })
+    // Version 3: Vorlagen für häufige Einheiten
+    this.version(3).stores({
+      templates: 'id, sport, updatedAt',
     })
   }
 }

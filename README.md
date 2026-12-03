@@ -93,7 +93,7 @@ src/
     dashboard/    Statistik
     settings/     Einstellungen
   db/           Datenbank (Dexie/IndexedDB), Backup & Import
-  data/         Demo-Daten (später Vorlagen)
+  data/         Demo-Daten
   public/       Icons, die unverändert ausgeliefert werden
   scripts/      Hilfsskripte (z. B. Icons erzeugen: node scripts/make-icons.cjs)
   lib/          Hilfsfunktionen (Datum, Dauer/Distanz, Dark Mode, IDs)
@@ -156,7 +156,7 @@ bleiben nur auf dem Gerät.
 - [x] 10. Einstellungen & HF-Zonen (Schwellenpuls je Sportart, Testergebnis übernehmen, Zonen bei Einheiten)
 - [x] 11. Dashboard (Wochenumfang je Sportart, Planerfüllung, Lauf-Pace, Serien)
 - [x] 12. Garmin-Import per CSV-Datei (kostenlos, mit Vorschau, ohne Doppelte)
+- [x] 13. Vorlagen für häufige Einheiten (Pläne → Vorlagen, „Aus Vorlage übernehmen“, „Als Vorlage speichern“)
 
 **Version 1 ist fertig.** Ideen für später:
-- Vorlagen für häufige Einheiten
 - Sync zwischen mehreren Geräten

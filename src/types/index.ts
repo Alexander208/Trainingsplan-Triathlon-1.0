@@ -193,6 +193,25 @@ export interface Workout extends BaseRecord {
 }
 
 // ---------------------------------------------------------------------------
+// Vorlagen
+// ---------------------------------------------------------------------------
+
+/** Häufige Einheit zum Wiederverwenden – wie eine Einheit, nur ohne Tag und Ergebnis. */
+export interface WorkoutTemplate extends BaseRecord {
+  sport: Sport
+  title: string
+  description?: string
+  zone?: Zone
+  hr?: HrTarget
+  target?: string
+  plannedDurationMin?: number
+  plannedDistanceM?: number
+  badWeather?: string
+  steps: WorkoutStep[]
+  exercises: StrengthExercise[]
+}
+
+// ---------------------------------------------------------------------------
 // Einstellungen
 // ---------------------------------------------------------------------------
 
@@ -247,6 +266,8 @@ export interface BackupData {
   workouts: Workout[]
   races: Race[]
   settings?: Settings
+  /** Ab App-Version mit Vorlagen – fehlt in älteren Backups. */
+  templates?: WorkoutTemplate[]
 }
 
 export interface BackupFile {
