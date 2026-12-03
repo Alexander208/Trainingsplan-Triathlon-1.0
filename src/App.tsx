@@ -3,6 +3,7 @@ import { Layout } from './components/Layout'
 import { TodayPage } from './features/today/TodayPage'
 import { WeekPage } from './features/calendar/WeekPage'
 import { PlansPage } from './features/plans/PlansPage'
+import { PlanDetailPage } from './features/plans/PlanDetailPage'
 import { DashboardPage } from './features/dashboard/DashboardPage'
 import { SettingsPage } from './features/settings/SettingsPage'
 
@@ -16,6 +17,7 @@ export default function App() {
           <Route index element={<TodayPage />} />
           <Route path="woche" element={<WeekPage />} />
           <Route path="plaene" element={<PlansPage />} />
+          <Route path="plaene/:planId" element={<PlanDetailPage />} />
           <Route path="statistik" element={<DashboardPage />} />
           <Route path="einstellungen" element={<SettingsPage />} />
         </Route>

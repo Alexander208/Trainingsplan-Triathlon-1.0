@@ -57,11 +57,14 @@ export function WorkoutCard({
   workout: w,
   defaultOpen = false,
   actions = true,
+  onEdit,
 }: {
   workout: Workout
   defaultOpen?: boolean
   /** Knöpfe „Erledigt/Auslassen“ zeigen (nicht bei zukünftigen Einheiten) */
   actions?: boolean
+  /** Wenn gesetzt: Stift-Knopf zum Bearbeiten der Planung */
+  onEdit?: (w: Workout) => void
 }) {
   const [open, setOpen] = useState(defaultOpen && w.status === 'planned')
   const [completing, setCompleting] = useState(false)
@@ -80,11 +83,12 @@ export function WorkoutCard({
 
   return (
     <div className={isRest || skipped ? 'opacity-60' : ''}>
+      <div className="flex items-center gap-2">
       <button
         type="button"
         onClick={() => hasDetails && setOpen((o) => !o)}
         aria-expanded={hasDetails ? open : undefined}
-        className="flex w-full items-center gap-3 text-left"
+        className="flex min-w-0 flex-1 items-center gap-3 text-left"
       >
         <span className="relative">
           <SportIcon sport={w.sport} />
@@ -117,6 +121,17 @@ export function WorkoutCard({
           />
         )}
       </button>
+      {onEdit && (
+        <button
+          type="button"
+          onClick={() => onEdit(w)}
+          aria-label={`${w.title} bearbeiten`}
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-white/10 dark:hover:text-slate-200"
+        >
+          <Pencil size={16} aria-hidden />
+        </button>
+      )}
+      </div>
 
       {done && <ResultBox w={w} />}
       {skipped && w.result?.note && (
@@ -201,7 +216,17 @@ export function WorkoutCard({
 
 
 /** Rahmen um eine Gruppe – zeigt bei mehreren Einheiten „Koppeltraining“ an. */
-export function WorkoutGroup({ group, defaultOpen, actions = true }: { group: Workout[]; defaultOpen?: boolean; actions?: boolean }) {
+export function WorkoutGroup({
+  group,
+  defaultOpen,
+  actions = true,
+  onEdit,
+}: {
+  group: Workout[]
+  defaultOpen?: boolean
+  actions?: boolean
+  onEdit?: (w: Workout) => void
+}) {
   const isBrick = group.length > 1
   const sports = new Set(group.map((w) => w.sport))
   const label = sports.has('bike') && sports.has('run') ? 'Koppeltraining' : 'Direkt hintereinander'
@@ -215,7 +240,7 @@ export function WorkoutGroup({ group, defaultOpen, actions = true }: { group: Wo
       )}
       <div className={isBrick ? 'space-y-4 border-l-2 border-dashed border-slate-200 pl-3 dark:border-white/10' : ''}>
         {group.map((w) => (
-          <WorkoutCard key={w.id} workout={w} defaultOpen={defaultOpen} actions={actions} />
+          <WorkoutCard key={w.id} workout={w} defaultOpen={defaultOpen} actions={actions} onEdit={onEdit} />
         ))}
       </div>
     </div>

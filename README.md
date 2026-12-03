@@ -139,7 +139,7 @@ bleiben nur auf dem Gerät.
 - [x] 4. Veröffentlichung (GitHub Pages) + PWA → aufs iPhone
 - [x] 5. Einheit abschließen
 - [x] 6. Strava-Sync (Garmin → Strava → TriPlan, automatisch beim Öffnen; braucht Strava-Abo)
-- [ ] 7. Pläne verwalten
+- [x] 7. Pläne verwalten (anlegen, ändern, kopieren, löschen; Wochen und Einheiten bearbeiten)
 - [ ] 8. Einheit-Editor mit Abschnitten und Kraftübungen
 - [ ] 9. Wochenansicht mit Drag & Drop
 - [ ] 10. Einstellungen & HF-Zonen
