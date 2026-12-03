@@ -4,6 +4,7 @@ import { PageHeader } from '../../components/PageHeader'
 import { useTheme, type ThemeSetting } from '../../lib/theme'
 import { DataCard } from './DataCard'
 import { InstallCard } from './InstallCard'
+import { GarminCard } from './GarminCard'
 import { StravaCard } from './StravaCard'
 import { ZonesCard } from './ZonesCard'
 
@@ -40,6 +41,7 @@ export function SettingsPage() {
         </div>
       </Card>
       <ZonesCard />
+      <GarminCard />
       <StravaCard />
       <DataCard />
       <InstallCard />

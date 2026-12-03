@@ -113,6 +113,17 @@ Unter **Einstellungen → Daten**:
 Aufbau der Datei: `{ "app": "triplan", "schemaVersion": 1, "data": { plans, weeks, workouts, races, settings } }`
 – die genauen Felder stehen in `src/types/index.ts`.
 
+## Garmin-Import (kostenlos, ohne Abo)
+
+1. Am Computer [connect.garmin.com](https://connect.garmin.com/modern/activities) öffnen → **Aktivitäten → Alle Aktivitäten**.
+2. Nach unten scrollen, bis alle gewünschten Trainings geladen sind (exportiert wird nur, was in der Liste steht).
+3. Oben rechts **„CSV exportieren“** → `Activities.csv`.
+4. Datei per AirDrop/iCloud aufs iPhone, in TriPlan **Einstellungen → Garmin-Import → Garmin-Datei wählen**.
+5. In der Vorschau siehst du, welche Einheiten abgehakt werden und was als „ungeplant“ dazukommt → **übernehmen**.
+
+Mehrfach importieren ist unproblematisch: Schon übernommene Trainings werden erkannt – auch solche, die über Strava kamen.
+Die Datei bleibt auf deinem Gerät und wird nirgendwohin hochgeladen.
+
 ## Strava-Sync (Garmin → Strava → TriPlan)
 
 > **Hinweis:** Seit Juni 2026 verlangt Strava für eine eigene API-App ein **bezahltes Strava-Abo**.
@@ -144,8 +155,8 @@ bleiben nur auf dem Gerät.
 - [x] 9. Wochenansicht mit Drag & Drop (Umfang je Sportart, Verschieben, Rückgängig)
 - [x] 10. Einstellungen & HF-Zonen (Schwellenpuls je Sportart, Testergebnis übernehmen, Zonen bei Einheiten)
 - [x] 11. Dashboard (Wochenumfang je Sportart, Planerfüllung, Lauf-Pace, Serien)
+- [x] 12. Garmin-Import per CSV-Datei (kostenlos, mit Vorschau, ohne Doppelte)
 
 **Version 1 ist fertig.** Ideen für später:
 - Vorlagen für häufige Einheiten
-- Garmin-Datei-Import (CSV) als kostenloser Weg ohne Strava-Abo
 - Sync zwischen mehreren Geräten

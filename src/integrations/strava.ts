@@ -1,8 +1,7 @@
+import { applyExternalActivities } from './activities'
 import { db } from '../db/db'
-import { newId } from '../lib/id'
 import { addDays, todayISO } from '../lib/dates'
-import { plannedTotals } from '../lib/workout'
-import type { Sport, StravaIntegration, Workout } from '../types'
+import type { Sport, StravaIntegration } from '../types'
 
 /**
  * Strava-Anbindung – läuft komplett im Browser, ohne eigenen Server.
@@ -232,72 +231,21 @@ export interface SyncSummary {
  * Bereits übernommene Aktivitäten (gleiche Strava-ID) werden übersprungen.
  */
 export async function applyActivities(activities: StravaActivity[]): Promise<SyncSummary> {
-  const summary: SyncSummary = { fetched: activities.length, matched: 0, created: 0 }
-  if (activities.length === 0) return summary
-  const dates = activities.map((a) => a.start_date_local.slice(0, 10)).sort()
-  const now = new Date().toISOString()
-
-  await db.transaction('rw', db.workouts, async () => {
-    const candidates = await db.workouts.where('date').between(dates[0], dates[dates.length - 1], true, true).toArray()
-    const known = new Set(candidates.filter((w) => w.external?.source === 'strava').map((w) => w.external!.id))
-
-    // Älteste zuerst, damit z. B. bei Koppeltraining Rad vor Lauf zugeordnet wird
-    for (const a of [...activities].sort((x, y) => x.start_date_local.localeCompare(y.start_date_local))) {
-      const id = String(a.id)
-      if (known.has(id)) continue
-      const date = a.start_date_local.slice(0, 10)
-      const sport = mapSport(a)
-      const durationMin = Math.round(a.moving_time / 60)
-      const result = {
-        durationMin,
-        distanceM: a.distance > 0 ? Math.round(a.distance) : undefined,
-        avgHr: a.average_heartrate ? Math.round(a.average_heartrate) : undefined,
-        maxHr: a.max_heartrate ? Math.round(a.max_heartrate) : undefined,
-        completedAt: now,
-      }
-
-      const open = candidates.filter((w) => w.date === date && w.sport === sport && w.status === 'planned')
-      const target = open.sort((x, y) => {
-        const dx = Math.abs((plannedTotals(x).durationMin ?? durationMin) - durationMin)
-        const dy = Math.abs((plannedTotals(y).durationMin ?? durationMin) - durationMin)
-        return dx - dy || x.order - y.order
-      })[0]
-
-      if (target) {
-        const updated: Partial<Workout> = {
-          status: 'done',
-          result: { ...result, feeling: target.result?.feeling, note: target.result?.note },
-          external: { source: 'strava', id },
-          updatedAt: now,
-        }
-        await db.workouts.update(target.id, updated)
-        Object.assign(target, updated) // nicht zweimal derselben Einheit zuordnen
-        summary.matched++
-      } else {
-        const sameDay = candidates.filter((w) => w.date === date)
-        const w: Workout = {
-          id: newId(),
-          createdAt: now,
-          updatedAt: now,
-          date,
-          order: sameDay.length ? Math.max(...sameDay.map((x) => x.order)) + 1 : 0,
-          sport,
-          title: a.name || 'Strava-Aktivität',
-          steps: [],
-          exercises: [],
-          tags: ['Strava', 'ungeplant'],
-          status: 'done',
-          result,
-          external: { source: 'strava', id },
-        }
-        await db.workouts.add(w)
-        candidates.push(w)
-        summary.created++
-      }
-      known.add(id)
-    }
-  })
-  return summary
+  const r = await applyExternalActivities(
+    activities.map((a) => ({
+      source: 'strava' as const,
+      id: String(a.id),
+      name: a.name,
+      sport: mapSport(a),
+      date: a.start_date_local.slice(0, 10),
+      time: a.start_date_local.slice(11, 16),
+      durationSec: a.moving_time,
+      distanceM: a.distance,
+      avgHr: a.average_heartrate,
+      maxHr: a.max_heartrate,
+    })),
+  )
+  return { fetched: activities.length, matched: r.matched, created: r.created }
 }
 
 /** Startdatum für den ersten Abgleich: Beginn des frühesten Plans, höchstens 90 Tage zurück. */
