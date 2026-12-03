@@ -264,3 +264,38 @@ export async function updateWorkout(id: string, input: WorkoutInput) {
 export async function deleteWorkout(id: string) {
   await db.workouts.delete(id)
 }
+
+export type MoveResult = { ok: true; moved: number } | { ok: false; reason: string }
+
+/**
+ * Einheit auf einen anderen Tag verschieben (Wochenansicht, Drag & Drop).
+ * Koppeltrainings (gleiche brickGroupId) wandern gemeinsam und bleiben gekoppelt.
+ * Erledigte Einheiten bleiben, wo sie sind – das Datum ist dann echt.
+ */
+export async function moveWorkout(id: string, date: string): Promise<MoveResult> {
+  const w = await db.workouts.get(id)
+  if (!w) return { ok: false, reason: 'Einheit nicht gefunden.' }
+  if (w.date === date) return { ok: true, moved: 0 }
+  if (w.status === 'done') return { ok: false, reason: 'Erledigte Einheiten lassen sich nicht verschieben.' }
+
+  const group = w.brickGroupId
+    ? (await db.workouts.where('brickGroupId').equals(w.brickGroupId).toArray()).filter((x) => x.date === w.date)
+    : [w]
+  if (group.some((x) => x.status === 'done')) return { ok: false, reason: 'Ein Teil dieses Koppeltrainings ist schon erledigt.' }
+
+  let weekId: string | undefined
+  if (w.planId) {
+    weekId = (await weekFor(w.planId, date))?.id
+    if (!weekId) return { ok: false, reason: 'Dieser Tag liegt außerhalb des Plans.' }
+  }
+
+  const now = nowIso()
+  await db.transaction('rw', db.workouts, async () => {
+    const sameDay = await db.workouts.where('date').equals(date).toArray()
+    let order = sameDay.reduce((max, x) => Math.max(max, x.order + 1), 0)
+    for (const x of group.sort((a, b) => a.order - b.order)) {
+      await db.workouts.update(x.id, { date, order: order++, weekId: x.planId ? weekId : undefined, updatedAt: now })
+    }
+  })
+  return { ok: true, moved: group.length }
+}
