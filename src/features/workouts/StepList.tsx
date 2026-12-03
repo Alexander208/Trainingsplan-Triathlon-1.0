@@ -1,4 +1,5 @@
-import type { SegmentStep, Sport, WorkoutStep } from '../../types'
+import type { SegmentStep, Sport, WorkoutStep, ZoneRange } from '../../types'
+import { zoneLabel } from '../../lib/zones'
 import { formatHr } from '../../lib/workout'
 import { KIND_BAR, kindLabel } from '../../lib/steps'
 
@@ -21,10 +22,11 @@ function amount(step: SegmentStep): string | undefined {
   return parts.join(' · ') || undefined
 }
 
-function Segment({ step, sport, inRepeat }: { step: SegmentStep; sport?: Sport; inRepeat?: boolean }) {
+function Segment({ step, sport, zones, inRepeat }: { step: SegmentStep; sport?: Sport; zones?: ZoneRange[]; inRepeat?: boolean }) {
   const details = [
     formatHr(step.hr),
-    step.zone && `Z${step.zone}`,
+    // Zone mit Pulsbereich, aber nur wenn kein eigener Puls vorgegeben ist
+    step.zone && (step.hr?.min || step.hr?.max ? `Z${step.zone}` : zoneLabel(step.zone, zones)),
     step.target,
     step.cadence && `TF ${step.cadence}`,
     step.restSec && `${formatSec(step.restSec)} Pause`,
@@ -46,7 +48,7 @@ function Segment({ step, sport, inRepeat }: { step: SegmentStep; sport?: Sport; 
 }
 
 /** Zeigt die Abschnitte einer Einheit als übersichtliche Liste. */
-export function StepList({ steps, sport }: { steps: WorkoutStep[]; sport?: Sport }) {
+export function StepList({ steps, sport, zones }: { steps: WorkoutStep[]; sport?: Sport; zones?: ZoneRange[] }) {
   if (steps.length === 0) return null
   return (
     <ol className="space-y-1.5">
@@ -58,12 +60,12 @@ export function StepList({ steps, sport }: { steps: WorkoutStep[]; sport?: Sport
             </p>
             <ol className="space-y-1">
               {step.steps.map((s) => (
-                <Segment key={s.id} step={s} sport={sport} inRepeat />
+                <Segment key={s.id} step={s} sport={sport} zones={zones} inRepeat />
               ))}
             </ol>
           </li>
         ) : (
-          <Segment key={step.id} step={step} sport={sport} />
+          <Segment key={step.id} step={step} sport={sport} zones={zones} />
         ),
       )}
     </ol>

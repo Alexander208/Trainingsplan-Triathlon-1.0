@@ -8,6 +8,8 @@ import { btnDanger, btnPrimary, inputClass, numText, parseNum } from '../../lib/
 import { distanceUnit, formatDistance, formatDuration, SPORT_LABEL, stepTotals } from '../../lib/workout'
 import type { Sport, StrengthExercise, Workout, WorkoutStep, Zone } from '../../types'
 import { ExercisesEditor } from './ExercisesEditor'
+import { useSettings } from '../../db/settings'
+import { zoneLabel, zonesFor } from '../../lib/zones'
 import { StepsEditor } from './StepsEditor'
 
 const SPORTS: Sport[] = ['swim', 'bike', 'run', 'strength', 'other', 'rest']
@@ -65,6 +67,7 @@ export function WorkoutForm({
   const [exercises, setExercises] = useState<StrengthExercise[]>(w?.exercises ?? [])
   const [saving, setSaving] = useState(false)
 
+  const zones = zonesFor(useSettings(), sport)
   const isRest = sport === 'rest'
   const fromSteps = stepTotals(steps)
   const showSteps = !isRest && (sport !== 'strength' || steps.length > 0)
@@ -186,6 +189,7 @@ export function WorkoutForm({
                   </button>
                 ))}
               </div>
+              {zone && zones && <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{zoneLabel(zone, zones)}</p>}
             </div>
 
             <div className="grid grid-cols-2 gap-3">

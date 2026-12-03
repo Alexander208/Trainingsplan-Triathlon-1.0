@@ -142,5 +142,5 @@ bleiben nur auf dem Gerät.
 - [x] 7. Pläne verwalten (anlegen, ändern, kopieren, löschen; Wochen und Einheiten bearbeiten)
 - [x] 8. Einheit-Editor mit Abschnitten, Wiederholungen und Kraftübungen
 - [x] 9. Wochenansicht mit Drag & Drop (Umfang je Sportart, Verschieben, Rückgängig)
-- [ ] 10. Einstellungen & HF-Zonen
+- [x] 10. Einstellungen & HF-Zonen (Schwellenpuls je Sportart, Testergebnis übernehmen, Zonen bei Einheiten)
 - [ ] 11. Dashboard
