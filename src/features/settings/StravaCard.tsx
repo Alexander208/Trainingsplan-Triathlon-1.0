@@ -55,17 +55,19 @@ function SetupForm() {
           <a href="https://www.strava.com/settings/api" target="_blank" rel="noreferrer" className="font-medium text-[#fc4c02] underline">
             strava.com/settings/api
           </a>{' '}
-          (mit deinem Strava-Konto angemeldet).
+          (am besten am Computer im Browser, mit deinem Strava-Konto angemeldet). In der Strava-App auf dem Handy gibt es
+          diese Seite nicht.
         </li>
         <li>
           Fülle aus: <strong>Anwendungsname</strong> „TriPlan“, <strong>Kategorie</strong> „Training“,{' '}
           <strong>Website</strong> beliebig (z. B. diese Adresse).
         </li>
         <li>
-          Bei <strong>„Autorisierungs-Callback-Domain“</strong> genau das eintragen:{' '}
+          Bei <strong>„Autorisierungs-Callback-Domain“</strong> (englisch: <em>Authorization Callback Domain</em>, das
+          letzte Feld im Formular) genau das eintragen, ohne https:// und ohne Schrägstrich:{' '}
           <code className="rounded bg-slate-100 px-1.5 py-0.5 text-xs dark:bg-white/10">{host}</code>
         </li>
-        <li>Speichern, dann <strong>Client-ID</strong> und <strong>Client-Secret</strong> (auf „Anzeigen“ tippen) hier eintragen:</li>
+        <li>Bedingungen bestätigen, auf <strong>„Erstellen“</strong> tippen, ein beliebiges Bild als App-Symbol hochladen. Danach <strong>Client-ID</strong> und <strong>Client-Secret</strong> (auf „Anzeigen“ tippen) hier eintragen:</li>
       </ol>
       <div className="mt-3 space-y-2">
         <input className={input} inputMode="numeric" placeholder="Client-ID (Zahl)" value={clientId} onChange={(e) => setClientId(e.target.value)} aria-label="Client-ID" />
